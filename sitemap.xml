@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/en/update-history/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/update-history/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/update-history/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/update-history/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/ko/update-history/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/update-history/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/update-history/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/update-history/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/zh/update-history/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/update-history/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/update-history/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/update-history/" />
+  </url>
+</urlset>
