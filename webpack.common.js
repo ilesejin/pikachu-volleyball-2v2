@@ -35,6 +35,11 @@ module.exports = {
         { from: 'src/zh/manifest.json', to: 'zh/manifest.json' },
         { from: 'src/resources/style.css', to: 'resources/style.css' },
         { from: 'src/index.html', to: 'index.html' },
+        { from: 'src/sitemap.xml', to: 'sitemap.xml' },
+        {
+          from: 'src/google17755a85b1270793.html',
+          to: 'google17755a85b1270793.html',
+        },
       ],
     }),
     new HtmlWebpackPlugin({
