@@ -37,4 +37,22 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/update-history/" />
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/update-history/" />
   </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/en/replay/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/replay/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/replay/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/replay/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/ko/replay/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/replay/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/replay/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/replay/" />
+  </url>
+  <url>
+    <loc>https://ilesejin.github.io/pikachu-volleyball-2v2/zh/replay/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ilesejin.github.io/pikachu-volleyball-2v2/en/replay/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ilesejin.github.io/pikachu-volleyball-2v2/ko/replay/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ilesejin.github.io/pikachu-volleyball-2v2/zh/replay/" />
+  </url>
 </urlset>

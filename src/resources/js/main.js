@@ -43,6 +43,7 @@ import '@pixi/canvas-display';
 import { PikachuVolleyball } from './pikavolley.js';
 import { ASSETS_PATH } from './assets_path.js';
 import { setUpUI } from './ui.js';
+import { setUpReplay } from './replay/game_ui.js';
 
 // Reference for how to use Renderer.registerPlugin:
 // https://github.com/pixijs/pixijs/blob/af3c0c6bb15aeb1049178c972e4a14bb4cabfce4/bundles/pixi.js/src/index.ts#L27-L34
@@ -150,7 +151,9 @@ function setup() {
     // Fit both dimensions, including wide courts on short/landscape screens.
     style.setProperty(
       '--canvas-width',
-      `min(96vw, calc((96vh - var(--btn-height) - 10px) * ${width / 304}))`
+      `min(96vw, calc((96vh - var(--btn-height) - var(--replay-toolbar-space, 0px) - 10px) * ${
+        width / 304
+      }))`
     );
     style.setProperty(
       '--canvas-height',
@@ -161,19 +164,21 @@ function setup() {
     process.env.NODE_ENV === 'development' &&
     ['localhost', '127.0.0.1'].includes(location.hostname)
   )
-    window.__volley = { game: pikaVolley, ticker };
+    window.__volley = { game: pikaVolley, ticker, renderer };
   setUpUI(pikaVolley, ticker);
-  start(pikaVolley);
+  const replay = setUpReplay(pikaVolley);
+  if (window.__volley) window.__volley.replay = replay;
+  start(pikaVolley, replay);
 }
 
 /**
  * Start the game.
  * @param {PikachuVolleyball} pikaVolley
  */
-function start(pikaVolley) {
+function start(pikaVolley, replay) {
   ticker.maxFPS = pikaVolley.normalFPS;
   ticker.add(() => {
-    pikaVolley.gameLoop();
+    replay.frame(() => pikaVolley.gameLoop());
     renderer.render(stage);
   });
   ticker.start();

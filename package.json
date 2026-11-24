@@ -4,12 +4,14 @@
   "description": "Pikachu Volleyball implemented into JavaScript by reverse engineering the original game",
   "private": true,
   "scripts": {
-    "test": "node --test tests/doubles.test.cjs",
+    "test": "node --test tests/*.test.cjs",
     "start": "webpack serve --config webpack.dev.js",
     "build": "webpack --config webpack.prod.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
-    "test:browser": "node tests/browser-offline.cjs"
+    "test:browser": "node tests/browser-offline.cjs",
+    "test:replay": "node tests/browser-offline-replay.cjs",
+    "sync:replay": "node scripts/sync-replay-viewer.cjs"
   },
   "repository": {
     "type": "git",
@@ -36,7 +38,8 @@
     "webpack-cli": "^4.9.2",
     "webpack-dev-server": "^4.9.1",
     "webpack-merge": "^5.8.0",
-    "workbox-webpack-plugin": "^6.5.3"
+    "workbox-webpack-plugin": "^6.5.3",
+    "acorn": "^8.7.1"
   },
   "dependencies": {
     "@pixi/canvas-display": "^6.4.2",
@@ -58,6 +61,7 @@
     "@pixi/spritesheet": "^6.4.2",
     "@pixi/text": "6.4.2",
     "@pixi/ticker": "^6.4.2",
-    "@pixi/utils": "6.4.2"
+    "@pixi/utils": "6.4.2",
+    "seedrandom": "^3.0.5"
   }
 }

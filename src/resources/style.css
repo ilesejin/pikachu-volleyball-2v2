@@ -682,3 +682,48 @@ a:focus-visible,
 #flex-container:has(#about-box:not(.hidden)) {
   justify-content: flex-start;
 }
+
+/* Offline replay actions fit independently of the fixed original menu buttons. */
+:root {
+  --replay-toolbar-space: 100px;
+}
+#flex-container:has(.offline-replay-tools) {
+  height: auto;
+  min-height: 100vh;
+}
+.offline-replay-tools {
+  padding: 8px 3px;
+  font-size: 14px;
+}
+.offline-replay-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.offline-replay-actions button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--btn-color);
+  background: var(--btn-background-color);
+  cursor: pointer;
+}
+.offline-replay-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.offline-replay-tools p {
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+.offline-replay-hint {
+  font-size: 13px;
+  opacity: 0.8;
+}
+@media (max-width: 600px) {
+  :root {
+    --replay-toolbar-space: 125px;
+  }
+}

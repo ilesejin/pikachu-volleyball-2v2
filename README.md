@@ -6,6 +6,18 @@ A local multiplayer fork of [gorisanson/pikachu-volleyball](https://github.com/g
 
 GitHub Pages addresses after deployment: [English](https://ilesejin.github.io/pikachu-volleyball-2v2/en/) · [한국어](https://ilesejin.github.io/pikachu-volleyball-2v2/ko/).
 
+## Offline replays
+
+The **Download replay** button saves all recorded 2v2 play in this tab, including rematches and restarts. Open **Replay viewer**, then select the downloaded `.txt` file. Seeking, frame stepping, playback speed, audio controls, and four keypads (including AI inputs) are available in English, Korean, and Traditional Chinese.
+
+Recording starts with a selected 2v2 match. Menus, paused time, demonstrations, and original 1v1 play are omitted. Download before closing or refreshing the page; unsaved recordings live only in memory. Downloads include everything recorded so far and do not clear the recording.
+
+New offline downloads use the same `pikavolley-2v2-room-replay-v1` container and checksum as online downloads. Both websites' viewers open online and offline recordings, including previous offline files and original P2P 1v1 files. Offline recordings omit room identity, names, chat and IP addresses; they store rendered sprite states and sound events as compact visual events, so playback does not rerun physics or consume game randomness. Online recordings retain their existing inputs/checkpoints, names, chat and costumes. Files stay local. Recording stops safely before the 128 MiB file limit, leaving the captured portion available to download.
+
+The checked-in standalone viewer is refreshed from the sibling online project with `npm run sync:replay` (or `PIKA_ONLINE_SOURCE` for another checkout). It builds independently without that sibling. Its 2v2 engine imports the local source directly; no networking or Firebase is included.
+
+Run `npm test` for engine and replay unit checks. After a development build (`npx webpack --config webpack.dev.js`), run `npm run test:replay` for muted Chrome recording/download/playback checks, including pixel comparisons.
+
 ## Game modes
 
 English, Korean, and Traditional Chinese pages start in 2v2. Choose a match in the animated menu using jump/down, then press a hit key to confirm. Each directional press moves one row; a hit during the opening animation skips to selection.

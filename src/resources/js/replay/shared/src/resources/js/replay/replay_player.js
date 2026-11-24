@@ -1,0 +1,348 @@
+'use strict';
+import { VisualPlayback } from './visual_playback.js';
+import { VERSION as VISUAL_VERSION } from './visual/format.js';
+import { loadCostumeSheets } from '../online_2v2/costumes.js';
+import { settings } from '@pixi/settings';
+import { SCALE_MODES } from '@pixi/constants';
+import { Renderer, BatchRenderer, autoDetectRenderer } from '@pixi/core';
+import { Prepare } from '@pixi/prepare';
+import { Container } from '@pixi/display';
+import { Loader } from '@pixi/loaders';
+import { SpritesheetLoader } from '@pixi/spritesheet';
+import { Ticker } from '@pixi/ticker';
+import { CanvasRenderer } from '@pixi/canvas-renderer';
+import { CanvasSpriteRenderer } from '@pixi/canvas-sprite';
+import { CanvasPrepare } from '@pixi/canvas-prepare';
+import '@pixi/canvas-display';
+import { ASSETS_PATH } from '../offline_version_js/assets_path.js';
+import { PikachuVolleyballReplay } from './pikavolley_replay.js';
+import { setGetSpeechBubbleNeeded, hideChat } from './legacy_chat.js';
+import {
+  setMaxForScrubberRange,
+  adjustPlayPauseBtnIcon,
+  showTotalTimeDuration,
+  showTimeCurrent,
+  enableReplayScrubberAndBtns,
+  hideNoticeEndOfReplay,
+  noticeFileOpenError,
+  adjustFPSInputValue,
+} from './ui_replay.js';
+import { serialize } from '../utils/serialize.js';
+import { DoublesPlayback } from './doubles_playback.js';
+import {
+  decodeReplay,
+  REPLAY_VERSION,
+  MAX_REPLAY_BYTES,
+} from '../online_2v2/replay_format.js';
+import { getHashCode } from '../utils/hash_code.js';
+
+class ReplayPlayer {
+  constructor() {
+    // Reference for how to use Renderer.registerPlugin:
+    // https://github.com/pixijs/pixijs/blob/af3c0c6bb15aeb1049178c972e4a14bb4cabfce4/bundles/pixi.js/src/index.ts#L27-L34
+    Renderer.registerPlugin('prepare', Prepare);
+    Renderer.registerPlugin('batch', BatchRenderer);
+    // Reference for how to use CanvasRenderer.registerPlugin:
+    // https://github.com/pixijs/pixijs/blob/af3c0c6bb15aeb1049178c972e4a14bb4cabfce4/bundles/pixi.js-legacy/src/index.ts#L13-L19
+    CanvasRenderer.registerPlugin('prepare', CanvasPrepare);
+    CanvasRenderer.registerPlugin('sprite', CanvasSpriteRenderer);
+    Loader.registerPlugin(SpritesheetLoader);
+    settings.RESOLUTION = 2;
+    settings.SCALE_MODE = SCALE_MODES.NEAREST;
+    settings.ROUND_PIXELS = true;
+
+    this.ticker = new Ticker();
+    this.ticker.minFPS = 1;
+    this.renderer = autoDetectRenderer({
+      width: 432,
+      height: 304,
+      antialias: false,
+      backgroundColor: 0x000000,
+      backgroundAlpha: 1,
+      forceCanvas: true,
+    });
+    this.stage = new Container();
+    this.loader = new Loader();
+    this.pikaVolley = null;
+    this.playBackSpeedTimes = 1;
+    this.playBackSpeedFPS = null;
+  }
+
+  readFile(file) {
+    if (!file || file.size > MAX_REPLAY_BYTES) {
+      noticeFileOpenError();
+      return;
+    }
+    // To show two "with friend" on the menu
+    const TEXTURES = ASSETS_PATH.TEXTURES;
+    TEXTURES.WITH_COMPUTER = TEXTURES.WITH_FRIEND;
+
+    document
+      .querySelector('#game-canvas-container')
+      .appendChild(this.renderer.view);
+
+    this.renderer.render(this.stage); // To make the initial canvas painting stable in the Firefox browser.
+    this.ticker.add(() => {
+      // Render before stepping to preserve original 1v1 replay frame timing.
+      this.renderer.render(this.stage);
+      showTimeCurrent(this.pikaVolley.timeCurrent);
+      if (this.doubles) this.doubles.tick();
+      else this.pikaVolley.gameLoop();
+    });
+
+    this.loader.add(ASSETS_PATH.SPRITE_SHEET);
+    for (const prop in ASSETS_PATH.SOUNDS) {
+      this.loader.add(ASSETS_PATH.SOUNDS[prop]);
+    }
+    setUpLoaderProgressBar(this.loader);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      let packWithComment;
+      let pack;
+      try {
+        // @ts-ignore
+        packWithComment = JSON.parse(event.target.result);
+        pack = packWithComment.pack;
+        if (pack && [REPLAY_VERSION, VISUAL_VERSION].includes(pack.version)) {
+          pack = decodeReplay(event.target.result);
+          if (pack.version !== VISUAL_VERSION) loadCostumeSheets(this.loader);
+          this.loader.load(() => {
+            try {
+              this.doubles =
+                pack.version === VISUAL_VERSION
+                  ? new VisualPlayback(this, pack)
+                  : new DoublesPlayback(this, pack);
+              this.pikaVolley = this.doubles.game;
+              this.pikaVolley.audio.turnBGMVolume(
+                document.getElementById('turn-on-bgm-checkbox').checked
+              );
+              this.pikaVolley.audio.turnSFXVolume(
+                document.getElementById('turn-on-sfx-checkbox').checked
+              );
+              showTotalTimeDuration(this.doubles.duration);
+              setMaxForScrubberRange(this.doubles.events.length);
+              this.ticker.start();
+              this.playBGMProperly();
+              adjustPlayPauseBtnIcon();
+              enableReplayScrubberAndBtns();
+              if (process.env.NODE_ENV === 'development')
+                window.__replay = this;
+            } catch (error) {
+              console.error(error);
+              noticeFileOpenError(error);
+            }
+          });
+          return;
+        }
+        if (
+          !pack ||
+          pack.version !== 'p2p-online' ||
+          !Array.isArray(pack.inputs) ||
+          !Array.isArray(pack.options) ||
+          !Array.isArray(pack.chats)
+        )
+          throw new Error('Unsupported replay file.');
+        const hash = pack.hash;
+        pack.hash = 0;
+        if (hash !== getHashCode(serialize(pack))) {
+          throw 'Error: The file content is not matching the hash code';
+        }
+      } catch (err) {
+        console.log(err);
+        noticeFileOpenError(err);
+        return;
+      }
+      showTotalTimeDuration(getTotalTimeDuration(pack));
+      this.loader.load(() => {
+        this.pikaVolley = new PikachuVolleyballReplay(
+          this.stage,
+          this.loader.resources,
+          pack.roomID,
+          pack.nicknames,
+          pack.partialPublicIPs,
+          pack.inputs,
+          pack.options,
+          pack.chats
+        );
+        // @ts-ignore
+        setGetSpeechBubbleNeeded(this.pikaVolley);
+        setMaxForScrubberRange(pack.inputs.length);
+        this.seekFrame(0);
+        this.ticker.start();
+        adjustPlayPauseBtnIcon();
+        enableReplayScrubberAndBtns();
+        if (process.env.NODE_ENV === 'development')
+          window.__replayPlayer = this;
+      });
+    };
+    try {
+      reader.readAsText(file);
+    } catch (err) {
+      console.log(err);
+      noticeFileOpenError();
+      return;
+    }
+  }
+
+  /**
+   * Seek the specific frame
+   * @param {number} frameNumber
+   */
+  seekFrame(frameNumber) {
+    hideChat();
+    hideNoticeEndOfReplay();
+    this.ticker.stop();
+
+    // Cleanup previous pikaVolley
+    if (this.doubles) {
+      try {
+        this.doubles.seek(frameNumber);
+      } catch (error) {
+        noticeFileOpenError(error);
+      }
+      return;
+    }
+    this.pikaVolley.initializeForReplay();
+
+    if (frameNumber > 0) {
+      for (let i = 0; i < frameNumber; i++) {
+        this.pikaVolley.gameLoopSilent();
+      }
+      this.renderer.render(this.stage);
+    }
+    showTimeCurrent(this.pikaVolley.timeCurrent);
+  }
+
+  /**
+   * Seek forward/backward the relative time (seconds).
+   * @param {number} seconds plus value for seeking forward, minus value for seeking backward
+   */
+  seekRelativeTime(seconds) {
+    if (this.doubles) {
+      this.ticker.stop();
+      this.doubles.seekTime(Math.max(0, this.pikaVolley.timeCurrent + seconds));
+      return;
+    }
+    const seekFrameCounter = Math.max(
+      0,
+      this.pikaVolley.replayFrameCounter + seconds * this.pikaVolley.normalFPS
+    );
+    this.seekFrame(seekFrameCounter);
+  }
+
+  /**
+   * Adjust playback speed by times
+   * @param {number} times
+   */
+  adjustPlaybackSpeedTimes(times) {
+    this.playBackSpeedFPS = null;
+    this.playBackSpeedTimes = times;
+    this.ticker.maxFPS = this.pikaVolley.normalFPS * this.playBackSpeedTimes;
+    adjustFPSInputValue();
+  }
+
+  /**
+   * Adjust playback speed by fps
+   * @param {number} fps
+   */
+  adjustPlaybackSpeedFPS(fps) {
+    this.playBackSpeedTimes = null;
+    this.playBackSpeedFPS = fps;
+    this.ticker.maxFPS = this.playBackSpeedFPS;
+    adjustFPSInputValue();
+  }
+
+  stopBGM() {
+    this.pikaVolley.audio.sounds.bgm.center.stop();
+  }
+
+  playBGMProperly() {
+    if (this.doubles) {
+      this.pikaVolley.audio.sounds.bgm.play();
+      return;
+    }
+    if (this.pikaVolley.isBGMPlaying) {
+      this.pikaVolley.audio.sounds.bgm.center.play({
+        start: this.pikaVolley.timeBGM,
+      });
+    }
+  }
+}
+
+export const replayPlayer = new ReplayPlayer();
+
+/**
+ * Set ticker.maxFPS according to PikachuVolleyball object's normalFPS properly
+ * @param {number} normalFPS
+ */
+export function setTickerMaxFPSAccordingToNormalFPS(normalFPS) {
+  if (replayPlayer.playBackSpeedFPS) {
+    replayPlayer.ticker.maxFPS = replayPlayer.playBackSpeedFPS;
+    adjustFPSInputValue();
+  } else if (replayPlayer.playBackSpeedTimes) {
+    replayPlayer.ticker.maxFPS = normalFPS * replayPlayer.playBackSpeedTimes;
+    adjustFPSInputValue();
+  }
+}
+
+/**
+ * Set up the loader progress bar.
+ * @param {Loader} loader
+ */
+function setUpLoaderProgressBar(loader) {
+  const loadingBox = document.getElementById('loading-box');
+  const progressBar = document.getElementById('progress-bar');
+
+  loader.onProgress.add(() => {
+    progressBar.style.width = `${loader.progress}%`;
+  });
+  loader.onComplete.add(() => {
+    loadingBox.classList.add('hidden');
+  });
+}
+
+/**
+ * Get total time duration for the pack
+ * @param {Object} pack
+ */
+function getTotalTimeDuration(pack) {
+  const speedChangeRecord = [];
+
+  let optionsCounter = 0;
+  let options = pack.options[optionsCounter];
+  while (options) {
+    if (options[1].speed) {
+      let fpsFromNowOn = null;
+      switch (options[1].speed) {
+        case 'slow':
+          fpsFromNowOn = 20;
+          break;
+        case 'medium':
+          fpsFromNowOn = 25;
+          break;
+        case 'fast':
+          fpsFromNowOn = 30;
+          break;
+      }
+      const frameCounter = options[0];
+      speedChangeRecord.push([frameCounter, fpsFromNowOn]);
+    }
+    optionsCounter++;
+    options = pack.options[optionsCounter];
+  }
+
+  let timeDuration = 0; // unit: second
+  let currentFrameCounter = 0;
+  let currentFPS = 25;
+  for (let i = 0; i < speedChangeRecord.length; i++) {
+    const futureFrameCounter = speedChangeRecord[i][0];
+    const futureFPS = speedChangeRecord[i][1];
+    timeDuration += (futureFrameCounter - currentFrameCounter) / currentFPS;
+    currentFrameCounter = futureFrameCounter;
+    currentFPS = futureFPS;
+  }
+  timeDuration += (pack.inputs.length - currentFrameCounter) / currentFPS;
+
+  return timeDuration;
+}
