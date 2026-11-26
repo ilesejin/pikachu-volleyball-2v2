@@ -682,3 +682,43 @@ a:focus-visible,
 #flex-container:has(#about-box:not(.hidden)) {
   justify-content: flex-start;
 }
+
+/* Keep replay controls below the court without affecting its size or centering. */
+#game-canvas-container:has(#about-box:not(.hidden)) .offline-replay-tools {
+  display: none;
+}
+.offline-replay-tools {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  padding: 8px 3px;
+  font-size: 14px;
+}
+.offline-replay-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.offline-replay-actions button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--btn-color);
+  background: var(--btn-background-color);
+  cursor: pointer;
+}
+.offline-replay-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.offline-replay-tools p {
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+.offline-replay-hint {
+  font-size: 13px;
+  opacity: 0.8;
+}
