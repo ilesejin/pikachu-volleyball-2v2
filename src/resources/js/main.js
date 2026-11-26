@@ -151,9 +151,7 @@ function setup() {
     // Fit both dimensions, including wide courts on short/landscape screens.
     style.setProperty(
       '--canvas-width',
-      `min(96vw, calc((96vh - var(--btn-height) - var(--replay-toolbar-space, 0px) - 10px) * ${
-        width / 304
-      }))`
+      `min(96vw, calc((96vh - var(--btn-height) - 10px) * ${width / 304}))`
     );
     style.setProperty(
       '--canvas-height',

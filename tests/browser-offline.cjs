@@ -394,6 +394,57 @@ async function input(page, slot, code) {
       await page.ev('document.getElementById("serve-settings-cancel").click()');
     }
   }
+  // Replay actions must not take space from the original centered game layout.
+  for (const size of [
+    { width: 1280, height: 1000 },
+    { width: 390, height: 844 },
+    { width: 900, height: 400 },
+  ]) {
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      ...size,
+      deviceScaleFactor: 1,
+      mobile: size.width < 600,
+    });
+    for (const doubles of [true, false]) {
+      await page.ev(
+        `__volley.game.paused=true;__volley.game.setMode(${doubles});document.getElementById('about-box').classList.add('hidden');window.scrollTo(0,0)`
+      );
+      for (const menuVisible of [true, false]) {
+        const geometry = await page.ev(`(()=>{
+          const menu=document.getElementById('menu-bar'),tools=document.querySelector('.offline-replay-tools'),canvas=document.getElementById('game-canvas');
+          menu.classList.toggle('hidden',${!menuVisible});
+          tools.style.display='';
+          const shown=canvas.getBoundingClientRect();
+          const toolsTop=tools.getBoundingClientRect().top;
+          const buttonHeight=parseFloat(getComputedStyle(menu).height);
+          const expectedWidth=Math.min(innerWidth*.96,(innerHeight*.96-buttonHeight-10)*__volley.game.view.game.width/304);
+          const expectedTop=(innerHeight+(${menuVisible}?buttonHeight+10:0)-shown.height)/2;
+          tools.style.display='none';const hidden=canvas.getBoundingClientRect();tools.style.display='';
+          return {top:shown.top+scrollY,width:shown.width,height:shown.height,expectedWidth,expectedTop,below:toolsTop>=shown.bottom-1,hiddenTop:hidden.top+scrollY,hiddenWidth:hidden.width,hiddenHeight:hidden.height};
+        })()`);
+        const label = JSON.stringify({ size, doubles, menuVisible, geometry });
+        assert.ok(
+          Math.abs(geometry.top - geometry.expectedTop) < 1,
+          label + ' centered as before replay controls'
+        );
+        assert.ok(
+          Math.abs(geometry.width - geometry.expectedWidth) < 1,
+          label + ' retains original court sizing'
+        );
+        assert.ok(
+          Math.abs(geometry.top - geometry.hiddenTop) < 1,
+          label + ' controls do not shift the court'
+        );
+        assert.equal(geometry.width, geometry.hiddenWidth);
+        assert.equal(geometry.height, geometry.hiddenHeight);
+        assert.equal(
+          geometry.below,
+          true,
+          label + ' replay controls stay below the court'
+        );
+      }
+    }
+  }
   assert.equal(errors.length, 0, JSON.stringify(errors));
   console.log(
     'Offline browser checks passed: 1/2/4 humans, side/slot selection, independent default keys, inward F, F/V persistence across reload/languages, original 1v1 controls, width 340, and saved speed across modes/restarts/reloads.'

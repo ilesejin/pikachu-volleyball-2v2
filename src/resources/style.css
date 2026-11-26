@@ -683,15 +683,15 @@ a:focus-visible,
   justify-content: flex-start;
 }
 
-/* Offline replay actions fit independently of the fixed original menu buttons. */
-:root {
-  --replay-toolbar-space: 100px;
-}
-#flex-container:has(.offline-replay-tools) {
-  height: auto;
-  min-height: 100vh;
+/* Keep replay controls below the court without affecting its size or centering. */
+#game-canvas-container:has(#about-box:not(.hidden)) .offline-replay-tools {
+  display: none;
 }
 .offline-replay-tools {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
   padding: 8px 3px;
   font-size: 14px;
 }
@@ -721,9 +721,4 @@ a:focus-visible,
 .offline-replay-hint {
   font-size: 13px;
   opacity: 0.8;
-}
-@media (max-width: 600px) {
-  :root {
-    --replay-toolbar-space: 125px;
-  }
 }
